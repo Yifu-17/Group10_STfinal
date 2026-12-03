@@ -1,0 +1,52 @@
+diff -ru a/specs/e2e/error-handling.spec.ts b/specs/e2e/error-handling.spec.ts
+--- a/specs/e2e/error-handling.spec.ts	2026-12-03 19:46:16
++++ b/specs/e2e/error-handling.spec.ts	2026-12-03 20:09:57
+@@ -1,11 +1,9 @@
+ import { test, expect, Page, Route } from '@playwright/test';
+-import { BROWSER_API } from './helpers/config';
++import { API_BASE, BROWSER_API } from './helpers/config';
+ 
+ test.beforeEach(({ }, testInfo) => {
+   testInfo.skip(!BROWSER_API, 'SPA-only: all tests use page.route() API mocking');
+ });
+-
+-const API_BASE = 'https://api.realworld.show/api';
+ 
+ /**
+  * Helper to mock an API endpoint with a specific error response
+diff -ru a/specs/e2e/health.spec.ts b/specs/e2e/health.spec.ts
+--- a/specs/e2e/health.spec.ts	2026-12-03 19:46:16
++++ b/specs/e2e/health.spec.ts	2026-12-03 20:01:32
+@@ -1,5 +1,5 @@
+ import { test, expect } from '@playwright/test';
+-import { EXTERNAL_API } from './helpers/config';
++import { API_BASE, EXTERNAL_API } from './helpers/config';
+ 
+ test.describe('Health Checks', () => {
+   test('app should load successfully', async ({ page }) => {
+@@ -14,7 +14,7 @@
+ 
+   test('API should be accessible', async ({ request }) => {
+     test.skip(!EXTERNAL_API, 'needs an external API: direct API endpoint check');
+-    const response = await request.get('https://api.realworld.show/api/tags');
++    const response = await request.get(`${API_BASE}/tags`);
+     expect(response.ok()).toBeTruthy();
+   });
+ 
+diff -ru a/specs/e2e/user-fetch-errors.spec.ts b/specs/e2e/user-fetch-errors.spec.ts
+--- a/specs/e2e/user-fetch-errors.spec.ts	2026-12-03 19:46:16
++++ b/specs/e2e/user-fetch-errors.spec.ts	2026-12-03 20:09:57
+@@ -1,12 +1,10 @@
+ import { test, expect } from '@playwright/test';
+ import { getToken, getAuthState } from './helpers/debug';
+-import { BROWSER_API } from './helpers/config';
++import { API_BASE, BROWSER_API } from './helpers/config';
+ 
+ test.beforeEach(({ }, testInfo) => {
+   testInfo.skip(!BROWSER_API, 'SPA-only: all tests use page.route() + localStorage');
+ });
+-
+-const API_BASE = 'https://api.realworld.show/api';
+ 
+ /**
+  * Tests for error handling when the app tries to fetch the current user on initialization.
