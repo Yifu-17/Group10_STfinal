@@ -1,0 +1,15 @@
+diff --git a/backend/server/routes/api/articles/[slug]/index.put.ts b/backend/server/routes/api/articles/[slug]/index.put.ts
+index 4f58712..0d9a7d3 100644
+--- a/backend/server/routes/api/articles/[slug]/index.put.ts
++++ b/backend/server/routes/api/articles/[slug]/index.put.ts
+@@ -28,10 +28,6 @@ export default definePrivateEventHandler(async (event, {auth}) => {
+         throw new HttpException(404, {errors: {article: ['not found']}});
+     }
+ 
+-    if (existingArticle.author.id !== auth.id) {
+-        throw new HttpException(403, {errors: {article: ['forbidden']}});
+-    }
+-
+     const newSlug = article.title ? `${slugify(article.title)}-${crypto.randomUUID().slice(0, 8)}` : null;
+ 
+     const hasTagList = Array.isArray(article.tagList);

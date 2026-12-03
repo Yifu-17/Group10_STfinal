@@ -19,7 +19,7 @@ Playwright tests for the bugs that slip through → run everything in CI.
 | Baseline of both official suites | Done, see `BASELINE.md` |
 | Bug list fixed (10 bugs, see `bugs/README.md`) | Done |
 | Evaluation scripts (`eval-bug.sh`, `compare.ts`) | Done |
-| Inject bugs and measure detection | 1 of 10 done (B07); matrix in `results/matrix.md` |
+| Inject bugs and measure detection | 5 of 10 done (B06–B10); matrix in `results/matrix.md` |
 | New tests for the gaps (`tests/`) | To do |
 | CI with GitHub Actions | To do |
 | Send `upstream/` patches to RealWorld | To do |

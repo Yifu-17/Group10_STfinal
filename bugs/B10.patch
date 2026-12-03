@@ -1,0 +1,19 @@
+diff --git a/backend/server/routes/api/articles/index.get.ts b/backend/server/routes/api/articles/index.get.ts
+index a308658..0372ebb 100644
+--- a/backend/server/routes/api/articles/index.get.ts
++++ b/backend/server/routes/api/articles/index.get.ts
+@@ -78,11 +78,9 @@ const buildFindAllQuery = (query: any, auth: {id: number} | undefined) => {
+ 
+     if ('favorited' in query) {
+         queries.push({
+-            favoritedBy: {
+-                some: {
+-                    username: {
+-                        equals: query.favorited,
+-                    },
++            author: {
++                username: {
++                    equals: query.favorited,
+                 },
+             },
+         });

@@ -1,0 +1,54 @@
+diff --git a/backend/server/routes/api/articles/[slug]/comments/index.get.ts b/backend/server/routes/api/articles/[slug]/comments/index.get.ts
+index 9f56959..d4c07b6 100644
+--- a/backend/server/routes/api/articles/[slug]/comments/index.get.ts
++++ b/backend/server/routes/api/articles/[slug]/comments/index.get.ts
+@@ -9,22 +9,7 @@ export default definePrivateEventHandler(async (event, {auth}) => {
+             slug,
+         },
+         select: {
+-            comments: {
+-                select: {
+-                    id: true,
+-                    createdAt: true,
+-                    updatedAt: true,
+-                    body: true,
+-                    author: {
+-                        select: {
+-                            username: true,
+-                            bio: true,
+-                            image: true,
+-                            followedBy: useViewerOnly(auth?.id),
+-                        },
+-                    },
+-                },
+-            },
++            id: true,
+         },
+     });
+ 
+@@ -32,7 +17,24 @@ export default definePrivateEventHandler(async (event, {auth}) => {
+         throw new HttpException(404, {errors: {article: ['not found']}});
+     }
+ 
+-    const result = article.comments.map((comment: any) => ({
++    const comments = await usePrisma().comment.findMany({
++        select: {
++            id: true,
++            createdAt: true,
++            updatedAt: true,
++            body: true,
++            author: {
++                select: {
++                    username: true,
++                    bio: true,
++                    image: true,
++                    followedBy: useViewerOnly(auth?.id),
++                },
++            },
++        },
++    });
++
++    const result = comments.map((comment: any) => ({
+         ...comment,
+         author: {
+             username: comment.author.username,

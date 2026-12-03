@@ -1,0 +1,13 @@
+diff --git a/backend/server/routes/api/articles/[slug]/favorite/index.delete.ts b/backend/server/routes/api/articles/[slug]/favorite/index.delete.ts
+index 1e057ad..ac6a4a5 100644
+--- a/backend/server/routes/api/articles/[slug]/favorite/index.delete.ts
++++ b/backend/server/routes/api/articles/[slug]/favorite/index.delete.ts
+@@ -16,7 +16,7 @@ export default definePrivateEventHandler(async (event, {auth}) => {
+         },
+         data: {
+             favoritedBy: {
+-                disconnect: {
++                connect: {
+                     id: auth.id,
+                 },
+             },
