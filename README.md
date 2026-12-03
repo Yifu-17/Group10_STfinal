@@ -17,8 +17,9 @@ Playwright tests for the bugs that slip through → run everything in CI.
 |---|---|
 | Frontend + backend running locally | Done |
 | Baseline of both official suites | Done, see `BASELINE.md` |
-| Inject bugs (`bugs/`) | To do |
-| Measure detection per bug | To do |
+| Bug list fixed (10 bugs, see `bugs/README.md`) | Done |
+| Evaluation scripts (`eval-bug.sh`, `compare.ts`) | Done |
+| Inject bugs and measure detection | 1 of 10 done (B07); matrix in `results/matrix.md` |
 | New tests for the gaps (`tests/`) | To do |
 | CI with GitHub Actions | To do |
 | Send `upstream/` patches to RealWorld | To do |
@@ -35,7 +36,8 @@ Playwright tests for the bugs that slip through → run everything in CI.
 | `scripts/` | Our helper scripts (see below) |
 | `BASELINE.md` | Baseline results and known failures |
 | `upstream/` | Patches we plan to send to the RealWorld project |
-| `bugs/` | Injected-bug patches (to do) |
+| `bugs/` | Injected-bug patches + the bug list and how-to (`bugs/README.md`) |
+| `results/` | Evaluation output; only `matrix.md` is committed |
 | `tests/` | Our new tests (to do) |
 | `VERSIONS.txt` | Upstream commits this repo was copied from |
 
@@ -71,6 +73,8 @@ To use the app by hand: `cd frontend && bun run start`, then open <http://localh
 | `scripts/start-backend.sh` | Starts the backend on a new SQLite file in `.testdb/` (`backend/dev.db` is not used) |
 | `scripts/seed.ts` | Creates user `johndoe` + 1 article, which the E2E suite expects |
 | `scripts/run-e2e.sh` | Seeds, then runs the official E2E suite against `localhost:3000` (extra args go to Playwright) |
+| `scripts/eval-bug.sh <baseline\|BXX>` | Applies a bug patch, runs both suites on fresh databases, reverts the patch; reports in `results/<ID>/` |
+| `scripts/compare.ts [BXX ...]` | Compares bug runs with the baseline; prints and writes `results/matrix.md` |
 
 ## Rules for working in this repo
 
@@ -81,6 +85,8 @@ To use the app by hand: `cd frontend && bun run start`, then open <http://localh
   with the bug. The 2 E2E tests that already fail in the baseline (listed in
   `BASELINE.md`) never count.
 - **Inject bugs into the app (`backend/`, `frontend/src/`), not into the tests.**
+  One bug per patch in `bugs/`, evaluated one at a time; never leave a patch applied
+  (`git status` should show nothing under `backend/`).
 - **Do not edit the official test suites**, except for the environment fixes
   listed below. Put new tests in `tests/`.
 - Tests are written in TypeScript to match the official E2E suite.

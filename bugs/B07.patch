@@ -1,0 +1,13 @@
+diff --git a/backend/server/routes/api/articles/[slug]/comments/[id].delete.ts b/backend/server/routes/api/articles/[slug]/comments/[id].delete.ts
+index c19c80a..78006d7 100644
+--- a/backend/server/routes/api/articles/[slug]/comments/[id].delete.ts
++++ b/backend/server/routes/api/articles/[slug]/comments/[id].delete.ts
+@@ -32,7 +32,7 @@ export default definePrivateEventHandler(async (event, {auth}) => {
+         throw new HttpException(404, {errors: {comment: ['not found']}});
+     }
+ 
+-    if (comment.author.id !== auth.id) {
++    if (comment.author.id === auth.id) {
+         throw new HttpException(403, {errors: {comment: ['forbidden']}});
+     }
+ 

@@ -1,0 +1,57 @@
+# Injected bugs
+
+Each bug is one patch file (`BXX.patch`) that changes one or two lines of the
+backend. Bugs are evaluated one at a time: `scripts/eval-bug.sh` applies the patch,
+runs both official suites, and reverts it. Never combine patches.
+
+The list was fixed before any results were seen. All paths are under
+`backend/server/routes/api/`.
+
+| ID | Owner | Area | Bug | Where | Expected behavior it breaks | Patch |
+|---|---|---|---|---|---|---|
+| B01 | 蕭乃云 | Auth | Changing the password stores it without hashing, so logging in with the new password fails | `user/index.put.ts`: drop `useHashPassword` | After updating the password, the user can log in with it | To do |
+| B02 | 蕭乃云 | Auth | Login ignores the password check, so a wrong password logs in | `users/login.post.ts`: `if (match)` always true | Wrong credentials return 401 | To do |
+| B03 | 彭鈺婷 | Articles | Update returns the merged data but never writes it, so a reload shows the old article | `articles/[slug]/index.put.ts`: return merged data, skip `update` | An updated article keeps its new content | To do |
+| B04 | 彭鈺婷 | Articles | Pagination off-by-one, so the newest article is always skipped | `articles/index.get.ts`: `skip` = `offset + 1` | `offset=0` starts at the first article | To do |
+| B05 | 彭鈺婷 | Articles | Delete returns success but does not delete | `articles/[slug]/index.delete.ts`: skip the delete call | A deleted article no longer exists | To do |
+| B06 | 陳繹夫 | Permissions | Any logged-in user can edit another user's article | `articles/[slug]/index.put.ts`: remove the 403 check | Only the author can edit an article | To do |
+| B07 | 陳繹夫 | Comments | Comment delete permission reversed: the author cannot delete, everyone else can | `articles/[slug]/comments/[id].delete.ts`: `!==` → `===` | Only the comment author can delete it | Done |
+| B08 | 陳繹夫 | Comments | Comment list is not filtered by article, so every article shows all comments | `articles/[slug]/comments/index.get.ts`: drop the `articleId` filter | Only the article's own comments are returned | To do |
+| B09 | 陳繹夫 | Favorites | Unfavorite uses `connect` instead of `disconnect`, so it does nothing | `articles/[slug]/favorite/index.delete.ts` | Unfavoriting updates the state and count | To do |
+| B10 | 陳繹夫 | Favorites | The `favorited` filter matches the author, so "Favorited Articles" shows your own articles | `articles/index.get.ts`: `favorited` filter uses `author` | `?favorited=X` returns the articles X favorited | To do |
+
+## Making a patch
+
+Start from a clean working tree (`git status` shows nothing under `backend/`).
+
+```bash
+# 1. Edit the file to introduce the bug (one or two lines)
+# 2. Save the change as a patch, then restore the file
+git diff -- backend/ > bugs/B01.patch
+git checkout -- backend/
+# 3. Check that it applies
+git apply --check bugs/B01.patch
+```
+
+Before running, start the app with the patch applied once (`git apply bugs/B01.patch`,
+`scripts/start-backend.sh`, try it in the browser) to confirm the bug behaves as
+described and the rest of the app still works. Revert with `git apply -R bugs/B01.patch`.
+
+## Evaluating
+
+```bash
+scripts/eval-bug.sh baseline   # once, or after changing the app or the tests
+scripts/eval-bug.sh B01        # about 3 minutes; needs port 3000 free
+bun scripts/compare.ts         # all bugs → prints the matrix, writes results/matrix.md
+```
+
+A test detects a bug only if it passes in the baseline and fails with the bug.
+Raw reports in `results/<ID>/` are not committed; `results/matrix.md` is.
+
+## Notes on results
+
+- **B07**: the API suite catches both halves (`comments.hurl`, `errors_authorization.hurl`).
+  The E2E suite catches only "the author cannot delete their own comment". The
+  other half, "anyone can delete someone else's comment", goes unnoticed: the E2E
+  test only checks that the delete button is hidden, and the frontend hides it no
+  matter what the backend allows.
