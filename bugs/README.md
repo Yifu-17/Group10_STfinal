@@ -9,7 +9,7 @@ The list was fixed before any results were seen. All paths are under
 
 | ID | Owner | Area | Bug | Where | Expected behavior it breaks | Patch |
 |---|---|---|---|---|---|---|
-| B01 | 蕭乃云 | Auth | Changing the password stores it without hashing, so logging in with the new password fails | `user/index.put.ts`: drop `useHashPassword` | After updating the password, the user can log in with it | To do |
+| B01 | 蕭乃云 | Auth | Changing the password stores it without hashing, so logging in with the new password fails | `user/index.put.ts`: drop `useHashPassword` | After updating the password, the user can log in with it | Done |
 | B02 | 蕭乃云 | Auth | Login ignores the password check, so a wrong password logs in | `users/login.post.ts`: `if (match)` always true | Wrong credentials return 401 | To do |
 | B03 | 彭鈺婷 | Articles | Update returns the merged data but never writes it, so a reload shows the old article | `articles/[slug]/index.put.ts`: return merged data, skip `update` | An updated article keeps its new content | To do |
 | B04 | 彭鈺婷 | Articles | Pagination off-by-one, so the newest article is always skipped | `articles/index.get.ts`: `skip` = `offset + 1` | `offset=0` starts at the first article | To do |
@@ -49,6 +49,7 @@ A test detects a bug only if it passes in the baseline and fails with the bug.
 Raw reports in `results/<ID>/` are not committed; `results/matrix.md` is.
 
 ## Notes on results
+- **B01** (both suites miss): `errors_auth.hurl` tests password updates but only checks for HTTP 200 when a valid password is submitted. It never attempts to log in with the new password. The E2E suite tests bio and image updates in `settings.spec.ts` and login with the original password in `auth.spec.ts`, but does not test password changes. Neither suite verifies that the updated password can be used to log in.
 
 - **B07**: the API suite catches both halves (`comments.hurl`, `errors_authorization.hurl`).
   The E2E suite catches only "the author cannot delete their own comment". The
