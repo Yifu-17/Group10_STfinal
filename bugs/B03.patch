@@ -1,0 +1,14 @@
+diff --git a/backend/server/routes/api/articles/[slug]/index.put.ts b/backend/server/routes/api/articles/[slug]/index.put.ts
+index 4f58712..3891328 100644
+--- a/backend/server/routes/api/articles/[slug]/index.put.ts
++++ b/backend/server/routes/api/articles/[slug]/index.put.ts
+@@ -36,6 +36,9 @@ export default definePrivateEventHandler(async (event, {auth}) => {
+ 
+     const hasTagList = Array.isArray(article.tagList);
+ 
++    const {article: currentArticle} = await $fetch(`/api/articles/${slug}`, {headers: {Authorization: getHeader(event, 'authorization')!}});
++    return {article: {...currentArticle, ...article, slug: newSlug ?? slug, updatedAt: new Date()}};
++
+     try {
+         const updatedArticle = await usePrisma().$transaction(async (tx) => {
+             if (hasTagList) {

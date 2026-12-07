@@ -11,9 +11,9 @@ The list was fixed before any results were seen. All paths are under
 |---|---|---|---|---|---|---|
 | B01 | 蕭乃云 | Auth | Changing the password stores it without hashing, so logging in with the new password fails | `user/index.put.ts`: drop `useHashPassword` | After updating the password, the user can log in with it | Done |
 | B02 | 蕭乃云 | Auth | Login ignores the password check, so a wrong password logs in | `users/login.post.ts`: `if (match)` always true | Wrong credentials return 401 | Done |
-| B03 | 彭鈺婷 | Articles | Update returns the merged data but never writes it, so a reload shows the old article | `articles/[slug]/index.put.ts`: return merged data, skip `update` | An updated article keeps its new content | To do |
-| B04 | 彭鈺婷 | Articles | Pagination off-by-one, so the newest article is always skipped | `articles/index.get.ts`: `skip` = `offset + 1` | `offset=0` starts at the first article | To do |
-| B05 | 彭鈺婷 | Articles | Delete returns success but does not delete | `articles/[slug]/index.delete.ts`: skip the delete call | A deleted article no longer exists | To do |
+| B03 | 彭鈺婷 | Articles | Update returns the merged data but never writes it, so a reload shows the old article | `articles/[slug]/index.put.ts`: return merged data, skip `update` | An updated article keeps its new content | Done |
+| B04 | 彭鈺婷 | Articles | Pagination off-by-one, so the newest article is always skipped | `articles/index.get.ts`: `skip` = `offset + 1` | `offset=0` starts at the first article | Done |
+| B05 | 彭鈺婷 | Articles | Delete returns success but does not delete | `articles/[slug]/index.delete.ts`: skip the delete call | A deleted article no longer exists | Done |
 | B06 | 陳繹夫 | Permissions | Any logged-in user can edit another user's article | `articles/[slug]/index.put.ts`: remove the 403 check | Only the author can edit an article | Done |
 | B07 | 陳繹夫 | Comments | Comment delete permission reversed: the author cannot delete, everyone else can | `articles/[slug]/comments/[id].delete.ts`: `!==` → `===` | Only the comment author can delete it | Done |
 | B08 | 陳繹夫 | Comments | Comment list is not filtered by article, so every article shows all comments | `articles/[slug]/comments/index.get.ts`: drop the `articleId` filter | Only the article's own comments are returned | Done |
