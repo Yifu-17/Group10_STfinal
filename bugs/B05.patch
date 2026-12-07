@@ -1,0 +1,13 @@
+diff --git a/backend/server/routes/api/articles/[slug]/index.delete.ts b/backend/server/routes/api/articles/[slug]/index.delete.ts
+index 887669b..18e41ce 100644
+--- a/backend/server/routes/api/articles/[slug]/index.delete.ts
++++ b/backend/server/routes/api/articles/[slug]/index.delete.ts
+@@ -25,7 +25,7 @@ const slug = getRouterParam(event, 'slug');
+     if (existingArticle.author.id !== auth.id) {
+         throw new HttpException(403, {errors: {article: ['forbidden']}});
+     }
+-    await usePrisma().article.delete({
++    await usePrisma().article.findUnique({
+         where: {
+             slug,
+         },
