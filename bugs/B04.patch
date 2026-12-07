@@ -1,0 +1,13 @@
+diff --git a/backend/server/routes/api/articles/index.get.ts b/backend/server/routes/api/articles/index.get.ts
+index a308658..145f3a0 100644
+--- a/backend/server/routes/api/articles/index.get.ts
++++ b/backend/server/routes/api/articles/index.get.ts
+@@ -19,7 +19,7 @@ export default definePrivateEventHandler(async (event, {auth}) => {
+         orderBy: {
+             createdAt: 'desc',
+         },
+-        skip: Number(query.offset) || 0,
++        skip: (Number(query.offset) || 0) + 1,
+         take: Number(query.limit) || 10,
+         include: {
+             tagList: {
