@@ -45,12 +45,48 @@ scripts/eval-bug.sh B01        # about 3 minutes; needs port 3000 free
 bun scripts/compare.ts         # all bugs → prints the matrix, writes results/matrix.md
 ```
 
-A test detects a bug only if it passes in the baseline and fails with the bug.
-Raw reports in `results/<ID>/` are not committed; `results/matrix.md` is.
+A test detects a bug only if it passes in the baseline (a pass on retry counts) and
+fails every attempt with the bug. Raw reports in `results/<ID>/` are not committed;
+`results/matrix.md` is.
+
+The E2E suite runs against the Angular dev server, and on a slow or busy machine a
+`page.goto` can time out. Such a failure is not a detection: check the error in
+`results/<ID>/e2e.log` for any unexpected detection and rerun the bug if it is a
+`page.goto` timeout. Keep the machine awake during a run (`caffeinate`); a sleep
+in the middle invalidates that bug's results.
 
 ## Notes on results
-- **B01** (both suites miss): `errors_auth.hurl` tests password updates but only checks for HTTP 200 when a valid password is submitted. It never attempts to log in with the new password. The E2E suite tests bio and image updates in `settings.spec.ts` and login with the original password in `auth.spec.ts`, but does not test password changes. Neither suite verifies that the updated password can be used to log in.
-- **B02** (both suites catch): The API suite (`errors_auth.hurl`) expects HTTP 401 when logging in with an incorrect password, but the backend returns a successful login response. The E2E suite (`auth.spec.ts`, `should fail login with wrong password`) fails because the expected error message is not displayed. Both suites catch the bug because they explicitly test login with an incorrect password.
+
+Final matrix: `results/matrix.md`. All 10 bugs were run on one machine, and the
+official-suite columns gave the same result in two full runs (after rerunning bugs
+whose runs had a `page.goto` timeout or a machine sleep).
+
+| | E2E catches | E2E misses |
+|---|---|---|
+| **API catches** | B02, B03, B04, B07 | B05, B06, B09 |
+| **API misses** | B08, B10 | **B01** |
+
+- **B01** (both suites miss): `errors_auth.hurl` updates the password but only
+  checks for HTTP 200; it never logs in with the new password. The E2E suite tests
+  bio and image updates (`settings.spec.ts`) and login with the original password
+  (`auth.spec.ts`), but never a password change. No test logs in with an updated
+  password.
+- **B02** (both suites catch): `errors_auth.hurl` expects 401 for a wrong password,
+  and `auth.spec.ts` (`should fail login with wrong password`) expects an error
+  message. Both test a wrong password directly.
+- **B03** (both suites catch): `articles.hurl` updates an article and reads it back,
+  so the old body shows up. In E2E, `should edit an existing article` fails because
+  the article page loads the article from the server and shows the old title.
+  (An earlier version of the patch also returned a new slug that was never stored;
+  it was changed to keep the slug so the bug is only "update not saved".)
+- **B04** (both suites catch, widely): skipping the newest article breaks 8 E2E
+  tests and 3 Hurl files, since many tests create an article and expect to see it
+  at the top of a list.
+- **B05** (E2E misses): `should delete an article` checks that the title is
+  `not.toBeVisible()` on the home page right after the redirect. That check passes
+  at once because the article list has not loaded yet. A probe with the same steps
+  showed the title is hidden right after the redirect and visible once the list
+  loads. `articles.hurl` catches it by reading the article back.
 - **B07**: the API suite catches both halves (`comments.hurl`, `errors_authorization.hurl`).
   The E2E suite catches only "the author cannot delete their own comment". The
   other half, "anyone can delete someone else's comment", goes unnoticed: the E2E
@@ -74,4 +110,33 @@ Raw reports in `results/<ID>/` are not committed; `results/matrix.md` is.
 - The two suites have complementary blind spots: E2E checks what the UI shows
   right after an action, while the API suite checks shapes and status codes on
   minimal data. Bugs that show up only for a second user (B06, B07), after a
-  reload (B09), or with more than one article in play (B08, B10) slip past one suite.
+  reload (B05, B09), or with more than one article in play (B08, B10) slip past
+  one suite. B01 slips past both: no test logs in with a changed password.
+- Gaps to close with new tests in `tests/`: B01 (both suites), B05, B06, B09 (E2E),
+  B08, B10 (API).
+
+## Our tests (`tests/e2e/`)
+
+One Playwright test per gap, written from the expected behavior, not from the
+patches. They reuse the official helpers and add what the official tests skip:
+a reload, a second user, or a second article.
+
+| Test | Target | Adds | Catches |
+|---|---|---|---|
+| `auth.spec.ts` › can log in with a changed password | B01 | Logs in with the new password | B01 |
+| `articles.spec.ts` › an edited article keeps its new body after a reload | B03 | Reload after edit | B03 |
+| `articles.spec.ts` › a deleted article is gone after a reload | B05 | Waits for the feed to load, opens the article URL | B05 |
+| `articles.spec.ts` › another user cannot edit someone else's article | B06 | Second user calls the API (the UI hides the button) | B06 |
+| `comments.spec.ts` › comments stay on their own article | B08 | Second article without comments | B08 |
+| `favorites.spec.ts` › unfavorite is kept after a reload | B09 | Reload after unfavorite | B09 |
+| `favorites.spec.ts` › Favorited Posts lists what the user favorited, not what they wrote | B10 | User writes one article, favorites another's | B10, B04 |
+
+- With our tests added, every bug is caught by at least one suite. Every bug the
+  official E2E suite misses (B01, B05, B06, B09) and every bug the API suite
+  misses (B01, B08, B10) is caught by one of our Playwright tests.
+- The B03 test was written when B03 still looked like a gap (see the B03 note);
+  it stays as a direct persistence check.
+- B02 and B07 are not targeted; both official suites already catch them.
+- B04 is caught by the B10 test by side effect: the favorites list has one
+  article, and the off-by-one skips it.
+

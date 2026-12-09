@@ -19,9 +19,10 @@ Playwright tests for the bugs that slip through → run everything in CI.
 | Baseline of both official suites | Done, see `BASELINE.md` |
 | Bug list fixed (10 bugs, see `bugs/README.md`) | Done |
 | Evaluation scripts (`eval-bug.sh`, `compare.ts`) | Done |
-| Inject bugs and measure detection | 5 of 10 done (B06–B10); matrix in `results/matrix.md` |
-| New tests for the gaps (`tests/`) | To do |
-| CI with GitHub Actions | To do |
+| Inject bugs and measure detection | Done (10 of 10); matrix in `results/matrix.md`, analysis in `bugs/README.md` |
+| New tests for the gaps (`tests/e2e/`) | Done (7 tests for B01, B03, B05, B06, B08, B09, B10); third column in `results/matrix.md` |
+| CI with GitHub Actions | Done, `.github/workflows/tests.yml` (unmodified app only) |
+| Final report and demo | To do |
 | Send `upstream/` patches to RealWorld | To do |
 
 ## Repository map
@@ -38,7 +39,8 @@ Playwright tests for the bugs that slip through → run everything in CI.
 | `upstream/` | Patches we plan to send to the RealWorld project |
 | `bugs/` | Injected-bug patches + the bug list and how-to (`bugs/README.md`) |
 | `results/` | Evaluation output; only `matrix.md` is committed |
-| `tests/` | Our new tests (to do) |
+| `tests/e2e/` | Our new Playwright tests that close the gaps (run with `frontend/playwright.ours.config.ts`) |
+| `.github/workflows/tests.yml` | CI: both official suites + our tests on the unmodified app |
 | `VERSIONS.txt` | Upstream commits this repo was copied from |
 
 The upstream projects were copied in as plain folders (no submodules) so we can
@@ -64,6 +66,9 @@ cd frontend && bun run test:e2e:report      # open the HTML report
 
 # Official API suite: restart Terminal 1 first for a fresh database
 cd backend && make test-with-hurl-and-already-launched-server
+
+# Our tests: restart Terminal 1 first for a fresh database
+scripts/run-e2e.sh -c playwright.ours.config.ts
 ```
 
 To use the app by hand: `cd frontend && bun run start`, then open <http://localhost:4200>.
@@ -72,8 +77,8 @@ To use the app by hand: `cd frontend && bun run start`, then open <http://localh
 |---|---|
 | `scripts/start-backend.sh` | Starts the backend on a new SQLite file in `.testdb/` (`backend/dev.db` is not used) |
 | `scripts/seed.ts` | Creates user `johndoe` + 1 article, which the E2E suite expects |
-| `scripts/run-e2e.sh` | Seeds, then runs the official E2E suite against `localhost:3000` (extra args go to Playwright) |
-| `scripts/eval-bug.sh <baseline\|BXX>` | Applies a bug patch, runs both suites on fresh databases, reverts the patch; reports in `results/<ID>/` |
+| `scripts/run-e2e.sh` | Seeds, then runs the official E2E suite against `localhost:3000` (extra args go to Playwright; `-c playwright.ours.config.ts` runs ours) |
+| `scripts/eval-bug.sh <baseline\|BXX>` | Applies a bug patch, runs both official suites and our tests on fresh databases, reverts the patch; reports in `results/<ID>/` |
 | `scripts/compare.ts [BXX ...]` | Compares bug runs with the baseline; prints and writes `results/matrix.md` |
 
 ## Rules for working in this repo
@@ -88,7 +93,7 @@ To use the app by hand: `cd frontend && bun run start`, then open <http://localh
   One bug per patch in `bugs/`, evaluated one at a time; never leave a patch applied
   (`git status` should show nothing under `backend/`).
 - **Do not edit the official test suites**, except for the environment fixes
-  listed below. Put new tests in `tests/`.
+  listed below. Put new tests in `tests/e2e/`; they may import the official helpers.
 - Tests are written in TypeScript to match the official E2E suite.
 - `frontend/realworld/CLAUDE.md` and `frontend/CLAUDE.md` come from upstream and
   describe the upstream projects. Where they conflict with this README (for
@@ -106,4 +111,4 @@ Only these, all needed to run the suites against a local backend:
 - `backend/Makefile`: API test targets use `../frontend/realworld/specs/api/`.
 
 Removed from the copies: the duplicate spec repo in `backend/`, the spec repo's
-documentation site, and the upstream `.github/` CI configs.
+documentation site, and the upstream `.github/` CI configs (our own CI is in `.github/workflows/`).

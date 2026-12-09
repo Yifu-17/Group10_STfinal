@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Run both official suites with one injected bug (or none) and save the reports.
+# Run both official suites and our tests with one injected bug (or none) and save the reports.
 # Usage: scripts/eval-bug.sh baseline     # unmodified app
 #        scripts/eval-bug.sh B07          # applies bugs/B07.patch, reverts it afterwards
-# Results go to results/<ID>/ (e2e.json, api/report.json); compare with scripts/compare.ts.
+# Results go to results/<ID>/ (api/report.json, e2e.json, ours.json); compare with scripts/compare.ts.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -61,3 +61,10 @@ start_backend e2e
 PLAYWRIGHT_JSON_OUTPUT_NAME="$OUT/e2e.json" \
   "$ROOT/scripts/run-e2e.sh" --reporter=line,json > "$OUT/e2e.log" 2>&1 || true
 grep -E '^\s+[0-9]+ (passed|failed|flaky)' "$OUT/e2e.log" || true
+stop_backend
+
+echo "== Our tests (tests/e2e)"
+start_backend ours
+PLAYWRIGHT_JSON_OUTPUT_NAME="$OUT/ours.json" \
+  "$ROOT/scripts/run-e2e.sh" -c playwright.ours.config.ts --reporter=line,json > "$OUT/ours.log" 2>&1 || true
+grep -E '^\s+[0-9]+ (passed|failed|flaky)' "$OUT/ours.log" || true

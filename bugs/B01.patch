@@ -1,13 +1,12 @@
 diff --git a/backend/server/routes/api/user/index.put.ts b/backend/server/routes/api/user/index.put.ts
-index fe7ab1a..17fc199 100644
+index fe7ab1a..f1251be 100644
 --- a/backend/server/routes/api/user/index.put.ts
 +++ b/backend/server/routes/api/user/index.put.ts
-@@ -11,7 +11,8 @@ export default definePrivateEventHandler(async (event, {auth}) => {
+@@ -11,7 +11,7 @@ export default definePrivateEventHandler(async (event, {auth}) => {
      const data: any = {};
      if (email !== undefined) data.email = email;
      if (username !== undefined) data.username = username;
 -    if (password) data.password = await useHashPassword(password);
-+    // if (password) data.password = await useHashPassword(password);
 +    if (password) data.password = password;
      if (image !== undefined) data.image = image;
      if (bio !== undefined) data.bio = bio;

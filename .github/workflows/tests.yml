@@ -1,0 +1,66 @@
+# Runs the official API suite (Hurl), the official E2E suite and our tests
+# against the unmodified app. Each step starts the backend on a fresh database.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  # The 2 E2E tests that fail on the unmodified app (see BASELINE.md), plus @security as in run-e2e.sh.
+  E2E_SKIP: "@security|should require login to post comment|persist token across reloads"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Hurl
+        run: |
+          curl -fsSLo hurl.deb https://github.com/Orange-OpenSource/hurl/releases/download/8.1.0/hurl_8.1.0_amd64.deb
+          sudo apt-get install -y ./hurl.deb
+
+      - name: Set up backend
+        run: cd backend && make setup
+      - name: Set up frontend
+        run: cd frontend && bun install && bunx playwright install --with-deps chromium
+
+      - name: Official API suite (Hurl)
+        run: |
+          scripts/start-backend.sh > backend-api.log 2>&1 &
+          timeout 60 bash -c 'until curl -sf localhost:3000/api/tags; do sleep 1; done'
+          hurl --test --jobs 1 --variable host=http://localhost:3000 --variable uid=$(date +%s) \
+            frontend/realworld/specs/api/hurl/*.hurl
+          kill $(lsof -t -iTCP:3000 -sTCP:LISTEN)
+
+      - name: Official E2E suite (Playwright)
+        run: |
+          scripts/start-backend.sh > backend-e2e.log 2>&1 &
+          timeout 60 bash -c 'until curl -sf localhost:3000/api/tags; do sleep 1; done'
+          scripts/run-e2e.sh --grep-invert "$E2E_SKIP"
+          kill $(lsof -t -iTCP:3000 -sTCP:LISTEN)
+
+      - name: Our tests (tests/e2e)
+        run: |
+          scripts/start-backend.sh > backend-ours.log 2>&1 &
+          timeout 60 bash -c 'until curl -sf localhost:3000/api/tags; do sleep 1; done'
+          scripts/run-e2e.sh -c playwright.ours.config.ts
+
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            frontend/playwright-report/
+            backend-*.log
