@@ -19,18 +19,18 @@ catch each one (details and analysis in `bugs/README.md`):
 | Bug | Official E2E | Official API | Our tests |
 |---|---|---|---|
 | B01 password change breaks login | missed | missed | caught |
-| B02 login skips password check | caught | caught | not targeted |
+| B02 login skips password check | caught | caught | caught |
 | B03 article update not saved | caught | caught | caught |
 | B04 pagination skips newest article | caught | caught | caught |
 | B05 delete does nothing | missed | caught | caught |
 | B06 anyone can edit any article | missed | caught | caught |
-| B07 comment delete permission reversed | caught | caught | not targeted |
+| B07 comment delete permission reversed | caught | caught | caught |
 | B08 comments not filtered by article | caught | missed | caught |
 | B09 unfavorite does nothing | missed | caught | caught |
 | B10 "favorited" filter matches author | caught | missed | caught |
-| **Detected** | **6/10** | **7/10** | **8/10** |
+| **Detected** | **6/10** | **7/10** | **10/10** |
 
-- Both official suites together catch 9 of 10; with our 7 tests, all 10 are caught.
+- Both official suites together catch 9 of 10; our 9 tests alone catch all 10.
 - The misses follow patterns: the E2E suite checks the screen right after an
   action and never reloads or acts as a second user; the API suite uses too
   little data to expose missing filters. No test logs in with a changed password.
@@ -44,7 +44,7 @@ catch each one (details and analysis in `bugs/README.md`):
 | Bug list fixed (10 bugs, see `bugs/README.md`) | Done |
 | Evaluation scripts (`eval-bug.sh`, `compare.ts`) | Done |
 | Inject bugs and measure detection | Done (10 of 10); matrix in `results/matrix.md`, analysis in `bugs/README.md` |
-| New tests for the gaps (`tests/e2e/`) | Done (7 tests for B01, B03, B05, B06, B08, B09, B10); third column in `results/matrix.md` |
+| New tests (`tests/e2e/`) | Done (9 tests, one per bug except B04); third column in `results/matrix.md` |
 | CI with GitHub Actions | Done, `.github/workflows/tests.yml` (unmodified app only) |
 | Final report and demo | In progress (report and slides are submitted separately, not in this repo) |
 | Send `upstream/` patches to RealWorld | Prepared, not yet submitted |

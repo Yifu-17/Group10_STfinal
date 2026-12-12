@@ -117,17 +117,21 @@ whose runs had a `page.goto` timeout or a machine sleep).
 
 ## Our tests (`tests/e2e/`)
 
-One Playwright test per gap, written from the expected behavior, not from the
+One Playwright test per bug, written from the expected behavior, not from the
 patches. They reuse the official helpers and add what the official tests skip:
-a reload, a second user, or a second article.
+a reload, a second user, a second article, or a login after a password change.
+The first 7 target the gaps; the 2 for B02 and B07 were added afterwards so that
+our suite covers all 10 bugs on its own.
 
 | Test | Target | Adds | Catches |
 |---|---|---|---|
 | `auth.spec.ts` › can log in with a changed password | B01 | Logs in with the new password | B01 |
+| `auth.spec.ts` › cannot log in with the old password after changing it | B02 | Logs in with the old password, expects an error | B02 |
 | `articles.spec.ts` › an edited article keeps its new body after a reload | B03 | Reload after edit | B03 |
 | `articles.spec.ts` › a deleted article is gone after a reload | B05 | Waits for the feed to load, opens the article URL | B05 |
 | `articles.spec.ts` › another user cannot edit someone else's article | B06 | Second user calls the API (the UI hides the button) | B06 |
 | `comments.spec.ts` › comments stay on their own article | B08 | Second article without comments | B08 |
+| `comments.spec.ts` › another user cannot delete someone else's comment | B07 | Second user calls the API (the UI hides the delete icon) | B07, B08 |
 | `favorites.spec.ts` › unfavorite is kept after a reload | B09 | Reload after unfavorite | B09 |
 | `favorites.spec.ts` › Favorited Posts lists what the user favorited, not what they wrote | B10 | User writes one article, favorites another's | B10, B04 |
 
@@ -136,7 +140,13 @@ a reload, a second user, or a second article.
   misses (B01, B08, B10) is caught by one of our Playwright tests.
 - The B03 test was written when B03 still looked like a gap (see the B03 note);
   it stays as a direct persistence check.
-- B02 and B07 are not targeted; both official suites already catch them.
-- B04 is caught by the B10 test by side effect: the favorites list has one
-  article, and the off-by-one skips it.
+- Our 9 tests alone catch all 10 bugs.
+- The B02 test does not repeat the official "wrong password" test; it checks the
+  old password after a change, which pairs with the B01 test.
+- The B07 test covers the half of B07 the official E2E suite misses (another
+  user deleting a comment).
+- Side effects: the B10 test also catches B04 (the favorites list has one
+  article, and the off-by-one skips it), and the B07 test also catches B08 (the
+  unfiltered list returns another article's comment, so the delete gets 404
+  instead of 403).
 
